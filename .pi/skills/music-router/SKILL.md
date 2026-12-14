@@ -19,7 +19,7 @@ description: 音乐生成模型路由：MiniMax Music 2.0 与 2.6 双档，按�
 | 渠道 | 适用 | 计费 | 与视频余额的关系 |
 |---|---|---|---|
 | 官方 API（历史付费账号） | 2026-08-20 前开通过音乐付费的账号 | 按量扣账户余额 | **共用**，同一个钱包扣视频、语音、音乐 |
-| 第三方托管（Venice、WaveSpeed、Cloudflare Workers AI、AIgateway 等） | 新用户、没有历史账号 | 各平台独立钱包，按首或按秒 | **不共用**，与 MiniMax 账户无关 |
+| 第三方托管（Venice、WaveSpeed、AIgateway 等） | 新用户、没有历史账号 | 各平台独立钱包，按首或按秒 | **不共用**，与 MiniMax 账户无关 |
 | 开源 MiniMax Music 3 自托管 | 有 GPU、要长期低成本量产 | 只有算力成本 | 不涉及 |
 
 开源那条的授权边界：模型卡给的是社区许可，允许商用，但要在产品界面显著标注「MiniMax-Music3」；你或关联方年收入超过 2000 万美元时，需要先发邮件到 `api@minimax.io` 取得书面授权。注意它是 Music 3，不是 2.0 / 2.6，音色与行为要重新摸一遍，不能拿 2.6 的提示词直接套。
@@ -90,7 +90,8 @@ description: 音乐生成模型路由：MiniMax Music 2.0 与 2.6 双档，按�
 | `MINIMAX_API_KEY` | 官方历史账号（国内 `api.minimaxi.com`，国际 `api.minimax.io`） |
 | `VENICE_API_KEY` | Venice 托管，模型名 `minimax-music-v20` / `minimax-music-v26` |
 | `WAVESPEED_API_KEY` | WaveSpeedAI 托管 |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare Workers AI 托管，模型 `minimax/music-2.6` |
+
+**托管渠道要现查现用，不能照着名字长期默认**：Cloudflare Workers AI 曾上架过 `minimax/music-2.6`，2026-12 复查时模型页已显示 removed、模型目录里也搜不到，属于下架状态。下单前先在平台模型列表里搜一遍模型名，能搜到再充值。
 
 四个要点：
 
@@ -133,5 +134,5 @@ python3 <skill_dir>/scripts/route.py --vocal yes --lang zh --cover yes --count 2
 渠道和价格变得比模型还快，每季度看三件事：
 
 - 官方定价页的音乐条目是否从「历史用户」恢复成公开售卖（`platform.minimaxi.com/docs/pricing/overview`、`platform.minimax.io/docs/pricing/overview`）
-- 托管平台是否还在售 Music 2.0 / 2.6，单价有无变动（Venice、WaveSpeed、Cloudflare）
+- 托管平台是否还在售 Music 2.0 / 2.6，单价有无变动（Venice、WaveSpeed）
 - 开源 Music 3 是否迭代到 3.x 新版本，社区许可条款有无修改
