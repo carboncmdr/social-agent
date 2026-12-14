@@ -1,5 +1,13 @@
 # CHANGELOG
 
+### 变更（版权行、署名与自指链接统一为 carboncmdr，2026-12-14）
+
+- **为什么改**：GitHub 用户名 2026-12-11 已由 `xhqing` 改为 `carboncmdr`，但版权行、署名说明与指向本仓库的链接还写着旧名，读者按名索骥会多绕一跳（旧地址只是 301 重定向）。
+- **改了什么**：`LICENSE.md` 版权行、`README.md` / `README_cn.md` 的许可段、`CONTRIBUTING.md` / `CONTRIBUTING_cn.md` 里「版权行写作 xhqing and contributors」的解释、`docs/community/announcement.txt` 文末的历史版本链接、`.commit-cache.md` 的署名口径与 FUNDING 路径、`TODO.md` T20 里对 GitHub handle 的指代，统一改成 `carboncmdr`。
+- **没改的**：`AGENTS.md`「2026-12-11 从 `xhqing` 改名」这句是历史记录、改了会把改名方向说反；`CHANGELOG` 与 `TODO-archive` 的历史条目保持原样。
+- **公告版本**：公告正文只更正了一条链接，群主题、群规、修订程序都没动，属维护性改动，不推进公告版本（仍为 v1.7.0，与 `VERSION` 一致）。
+- **验证**：`rename.py` 处理后逐文件 diff 复核，仅上述位置变化；`gitleaks` 与语义扫描 0 命中。
+
 ### 变更（雪球稿的角标改成 Unicode 下标，2026-12-14）
 
 - **为什么改**：用户看草稿截图后提出，`R_t`、`D_t` 这类记法不像正常书写，希望角标按自然样式排；图片方案已否决。

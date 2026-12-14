@@ -30,5 +30,5 @@
 ----------------------------------------
 版本：v1.7.0
 发布日期：2026-11-22
-历史版本与修订记录：github.com/xhqing/social-agent/releases
+历史版本与修订记录：github.com/carboncmdr/social-agent/releases
 ----------------------------------------
