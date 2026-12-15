@@ -1,102 +1,80 @@
 #!/usr/bin/env python3
-"""MiniMax Music 2.0 / 2.6 选档与成本估算。
+"""WaveSpeed · MiniMax Music 选型与成本估算。
 
-只做决策，不发请求。输出一个主选，不给自动备选。
+渠道固定 WaveSpeed，只在 music-02 / 2.5 / 2.6 / 3.0 之间选。
+只做决策，不发请求；输出一个主选，不给渠道备选。
 """
 
 import argparse
 import json
 import sys
 
-# 单价（每首上限 5 分钟）
+# 单价（US$ / 首，最长 5 分钟）
 PRICES = {
-    "official-cn": {"2.0": 0.25, "2.6": 1.0, "currency": "CNY", "unit": "元/首"},
-    "official-intl": {"2.0": 0.03, "2.6": 0.15, "currency": "USD", "unit": "US$/首"},
-    "venice": {"2.0": 0.04, "2.6": 0.18, "currency": "USD", "unit": "US$/首"},
-    "wavespeed": {"2.0": 0.03, "2.6": 0.15, "currency": "USD", "unit": "US$/首"},
-    "selfhost": {"2.0": 0.0, "2.6": 0.0, "currency": "CNY", "unit": "算力成本"},
+    "music-02": 0.03,
+    "music-2.5": 0.15,
+    "music-2.6": 0.15,
+    "music-3.0": 0.15,
 }
 
-DEFAULT_TAKES = {"music": 3, "vocal": 2}
+# 默认抽卡次数（按用途）
+DEFAULT_TAKES = {
+    "bgm": 3,
+    "vocal": 2,
+    "vocal-zh": 2,
+    "cover": 2,
+    "long": 2,
+}
 
+# 用途 → (模型, 理由)
+ROUTES = {
+    "bgm": ("music-02", "纯配乐不吃人声表现，用最低价档"),
+    "draft": ("music-02", "草稿阶段，废稿不心疼"),
+    "batch": ("music-02", "批量铺量，成本优先"),
+    "vocal": ("music-3.0", "人声成品，同价档里最新一代"),
+    "vocal-zh": ("music-2.6", "中文歌咬字要紧，2.6 中文人声口碑最好"),
+    "cover": ("music-2.6", "Cover 改编只有 2.6 提供"),
+    "control": ("music-2.6", "要 BPM / 调性 / 情绪弧参数化控制"),
+    "long": ("music-3.0", "3 到 5 分钟长结构，3.0 输出规格更高"),
+    "fallback": ("music-2.5", "同价替补，前几个都出不来可用结果时用"),
+}
 
-def choose(vocal: bool, draft: bool, cover: bool, lang: str, long_form: bool, release: bool):
-    """按 SKILL.md 决策表从上往下判断，返回 (档位, 理由)。"""
-    if cover:
-        return "2.6", "要做 Cover，2.0 没有 Cover 通道"
-    if draft:
-        return "2.0", "草稿阶段，抽卡成本低、废稿不心疼"
-    if vocal and lang == "zh":
-        return "2.6", "中文人声歌，2.6 的咬字与质感明显更好"
-    if vocal and release:
-        return "2.6", "人声成品要对外发布，质量优先"
-    if long_form:
-        return "2.6", "成品要 3 到 5 分钟完整结构，2.0 长结构容易松散"
-    if vocal:
-        return "2.0", "非中文的轻度人声，先用 2.0 试；需要发布时再上 2.6"
-    return "2.0", "纯配乐或氛围垫乐，2.0 便宜四倍且完全够用"
+FX_CNY = 6.7  # 1 US$ ≈ 6.7 元，报价用
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="MiniMax Music 2.0 / 2.6 选档与成本估算")
-    p.add_argument("--vocal", choices=["yes", "no"], default="no", help="是否要人声演唱")
-    p.add_argument("--draft", choices=["yes", "no"], default="no", help="是否只是草稿阶段")
-    p.add_argument("--cover", choices=["yes", "no"], default="no", help="是否要做 Cover 改编")
-    p.add_argument("--long", dest="long_form", choices=["yes", "no"], default="no",
-                   help="成品是否要 3 到 5 分钟完整结构")
-    p.add_argument("--release", choices=["yes", "no"], default="no", help="是否商用发布")
-    p.add_argument("--lang", choices=["zh", "en", "other"], default="zh", help="歌词语言")
-    p.add_argument("--channel", choices=sorted(PRICES), default="official-cn", help="调用渠道")
+    p = argparse.ArgumentParser(description="WaveSpeed MiniMax Music 选型与成本估算")
+    p.add_argument("--use", required=True, choices=sorted(ROUTES),
+                   help="用途：bgm / draft / batch / vocal / vocal-zh / cover / control / long / fallback")
     p.add_argument("--count", type=int, default=0, help="预计抽卡次数（0 = 按用途取默认）")
     p.add_argument("--json", action="store_true", help="输出 JSON")
     args = p.parse_args()
 
-    vocal = args.vocal == "yes"
-    draft = args.draft == "yes"
-    cover = args.cover == "yes"
-    long_form = args.long_form == "yes"
-    release = args.release == "yes"
-
-    tier, reason = choose(vocal, draft, cover, args.lang, long_form, release)
-
-    takes = args.count if args.count > 0 else DEFAULT_TAKES["vocal" if vocal else "music"]
+    model, reason = ROUTES[args.use]
+    takes = args.count if args.count > 0 else DEFAULT_TAKES.get(args.use, 2)
     if takes < 1:
         print("抽卡次数至少为 1", file=sys.stderr)
         return 2
 
-    price_table = PRICES[args.channel]
-    unit_price = price_table[tier]
-    total = round(unit_price * takes, 2)
-
+    unit = PRICES[model]
+    total = round(unit * takes, 2)
     result = {
-        "channel": args.channel,
-        "tier": tier,
+        "channel": "wavespeed",
+        "model": model,
         "reason": reason,
-        "unit_price": unit_price,
-        "unit": price_table["unit"],
-        "currency": price_table["currency"],
+        "unit_price_usd": unit,
         "takes": takes,
-        "estimated_total": total,
+        "estimated_total_usd": total,
+        "estimated_total_cny": round(total * FX_CNY, 1),
     }
-
-    if args.channel == "selfhost":
-        result["warning"] = "自托管跑的是 Music 3 开源模型，不是 2.0 / 2.6；商用需在界面标注 MiniMax-Music3"
-
-    if args.channel in ("official-cn", "official-intl"):
-        result["channel_note"] = "官方音乐 API 自 2026-08-20 起仅对历史付费账号开放；新账号请改用托管渠道"
 
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
-        print(f"选档：Music {tier}")
+        print(f"选型：{model}")
         print(f"理由：{reason}")
-        print(f"单价：{unit_price} {price_table['unit']}")
-        print(f"抽卡：{takes} 次 → 预计 {total} {price_table['currency']}")
-        if "channel_note" in result:
-            print(f"注意：{result['channel_note']}")
-        if "warning" in result:
-            print(f"注意：{result['warning']}")
-
+        print(f"单价：US${unit:.2f}/首（最长 5 分钟）")
+        print(f"抽卡：{takes} 次 → 约 US${total:.2f}（¥{total * FX_CNY:.1f}）")
     return 0
 
 
