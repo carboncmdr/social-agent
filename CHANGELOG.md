@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 变更（货币写法统一为字母代码，2026-12-17）
+
+- **为什么改**：用户 2026-12-15 立规，金额不再用货币符号，一律写「货币代码 + 空格 + 数字」；原来还允许的两种带币种前缀的符号写法（US 加符号、HK 加符号）也一并弃用。三个路由 skill（音乐 / 视频 / 图像）里的单价还是旧写法，报给用户时也不合规。
+- **改了什么**：`music-router` 的 SKILL.md 与 `scripts/route.py`、`video-router` 的 SKILL.md 与两份 references（`magi-2.md`、`minimax-h3.md`）与 `scripts/route.py`、`image-router/references/qwen-image.md` 里的美元单价全部改成 `USD 0.03` / `USD 0.15` 这种写法（表格、正文、代码注释与 `print` 输出都算）；`social-media/references/youtube.md` 的裸符号单价（每千次 1 到 5 美元）改成 `USD 1 到 5/千次`。
+- **验证**：`grep` 复查 `.pi/skills/` 内的旧符号写法零残留（图片资源除外）；两个脚本 `py_compile` 通过，实测输出为 `USD 0.15/首` 与 `（USD 1.00，按 1 USD = 6.692 CNY）`；两个 SKILL.md 的 description 长度校验仍 PASS。
+- **回归风险**：无。只改金额的书写形式，价格数值、选型逻辑与脚本参数均未变。
+
 ### 变更（版权行、署名与自指链接统一为 carboncmdr，2026-12-14）
 
 - **为什么改**：GitHub 用户名 2026-12-11 已由 `xhqing` 改为 `carboncmdr`，但版权行、署名说明与指向本仓库的链接还写着旧名，读者按名索骥会多绕一跳（旧地址只是 301 重定向）。

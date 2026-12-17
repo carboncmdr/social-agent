@@ -216,7 +216,7 @@ def render(result, args):
     lines.append("")
     lines.append(f"成本：¥{result['cost_cny']:.2f}")
     if result["model"].startswith("MAGI"):
-        lines.append(f"      （US${result['cost_cny'] / CNY_PER_USD:.2f}，按 1 USD = {CNY_PER_USD} CNY）")
+        lines.append(f"      （USD {result['cost_cny'] / CNY_PER_USD:.2f}，按 1 USD = {CNY_PER_USD} CNY）")
     lines.append(f"      时长 {args.duration} 秒，不含抽卡重试")
     if result.get("notes"):
         lines.append("")
