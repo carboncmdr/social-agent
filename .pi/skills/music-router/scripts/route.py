@@ -9,7 +9,7 @@ import argparse
 import json
 import sys
 
-# 单价（US$ / 首，最长 5 分钟）
+# 单价（USD / 首，最长 5 分钟）
 PRICES = {
     "music-02": 0.03,
     "music-2.5": 0.15,
@@ -39,7 +39,7 @@ ROUTES = {
     "fallback": ("music-2.5", "同价替补，前几个都出不来可用结果时用"),
 }
 
-FX_CNY = 6.7  # 1 US$ ≈ 6.7 元，报价用
+FX_CNY = 6.7  # 1 USD ≈ 6.7 元，报价用
 
 
 def main() -> int:
@@ -73,8 +73,8 @@ def main() -> int:
     else:
         print(f"选型：{model}")
         print(f"理由：{reason}")
-        print(f"单价：US${unit:.2f}/首（最长 5 分钟）")
-        print(f"抽卡：{takes} 次 → 约 US${total:.2f}（¥{total * FX_CNY:.1f}）")
+        print(f"单价：USD {unit:.2f}/首（最长 5 分钟）")
+        print(f"抽卡：{takes} 次 → 约 USD {total:.2f}（¥{total * FX_CNY:.1f}）")
     return 0
 
 
