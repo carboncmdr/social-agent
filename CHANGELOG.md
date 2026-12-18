@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 变更（博客仓库改名与站点迁根路径，2026-12-18）
+
+- **为什么改**：博客仓库从 `carboncmdr/blog` 改名为 `carboncmdr/carboncmdr.github.io`，站点从 `/blog/` 迁到根路径，本项目里的仓库名、线上地址与同步脚本的 clone URL 都要跟着改。
+- **改了什么**：`AGENTS.md` 的子项目表与脚本说明、`scripts/blog-sync.py` 的 `REPO` 常量与文件头注释、`docs/brand/writing-samples.md` 的来源标注，统一换成新仓库名与根域名。
+- **验证**：`python3 .github/scripts/validate.py` 全部通过。
+
+
 ### 变更（下标与主变量粘住，手机不再拆行，2026-12-18）
 
 - **为什么改**：用户反馈手机上 `S` 与下标 `ₙ` 被拆到两行，主变量和角标应该始终是一个整体。原因是下标字符在中文语境里按表意字符换行，窄屏上允许在其前面断行。
