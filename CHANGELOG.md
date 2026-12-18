@@ -1,5 +1,11 @@
 # CHANGELOG
 
+### 变更（会话角色名改成新的四级口径，2026-12-18）
+
+- **为什么改**：用户 2026-12-18 重定义了团队会话角色——`subLeader` 改名 `projLeader`，Worker 拆成 `agentWorker`（Agent 项目 worktree）与 `projWorker`（子项目 worktree）；子项目会话改名 `<项目名>-projLeader` / `<项目名>-projWorker`，并新增「任何 agent 不得修改其它 agent 项目内容」的硬规则。全局 `~/.pi/agent/AGENTS.md` 与注册表第 5 条已改，本项目 AGENTS.md 还留着旧角色名，会把 blog 主工作区会话与 worktree 会话的角色判错。
+- **改了什么**：`AGENTS.md` 的「Leader / Worker 分工」段重写为四级角色（agentLeader / projLeader / agentWorker / projWorker），补子项目会话命名约定与「只能 call 自己负责的项目」一条；`subLeader` 只在括注里保留为旧名说明。
+- **回归风险**：无，纯文档口径更新，不涉代码与版本号（项目本体维护类改动不发版）。
+
 ### 变更（雪球稿记号重排：下标统一、去掉组合字符；确认公式无法居中，2026-12-14）
 
 - **为什么改**：用户看手机预览后提三点——行间公式要居中、下标要全部显示成自然样式（上一版 `Rₜ` 与 `Rf` 混着）、均值 `D̄` 的上划线在手机字体上位置歪。
