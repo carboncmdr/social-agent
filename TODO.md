@@ -76,11 +76,11 @@
 
 - [ ] **T16** 视情况把博客同步升级为「PR + 必过检查」形态（记录：2026-11-11 15:20）
   **背景**：blog 子项目的同步机器人目前是「跑完 `validate` 直接推 main」，没走 PR + required check 的团队标准。原因是 GitHub 的防递归规则：用 `GITHUB_TOKEN` 建的 PR 不会触发其它 workflow，`validate` 这个必过检查永远不出现，自动合并会一直等（2026-11-11 实测 PR #4 就是这样挂住的）。
-  **要做什么**：① 若要升级，先在 social-agent 仓库配一个能触发 workflow 的细粒度 PAT（`Contents: write` + `Pull requests: write` on `carboncmdr/blog`），存为仓库 secret；② 博客仓库改用「同步分支 + PR + 自动合并」，规则集恢复 `required_status_checks`；③ 升级前先确认 PAT 的过期策略，避免同步静默停止。**不做也行**：功能不受影响，只是少了每次同步的 PR 记录。
+  **要做什么**：① 若要升级，先在 social-agent 仓库配一个能触发 workflow 的细粒度 PAT（`Contents: write` + `Pull requests: write` on `carboncmdr/carboncmdr.github.io`），存为仓库 secret；② 博客仓库改用「同步分支 + PR + 自动合并」，规则集恢复 `required_status_checks`；③ 升级前先确认 PAT 的过期策略，避免同步静默停止。**不做也行**：功能不受影响，只是少了每次同步的 PR 记录。
 
 - [ ] **T17** 每两周看一眼博客同步是否还在正常跑（记录：2026-11-11 15:20）
   **背景**：同步是定时任务，失败时博客不会报错，只是文章悄悄不再更新——这类静默故障最容易拖很久。
-  **要做什么**：`gh run list -R carboncmdr/blog --workflow sync-articles.yml --limit 5` 看最近几次的结论；红了就看日志（多半是 social-agent 的文章结构变了，比如新增文章没写一级标题。）。
+  **要做什么**：`gh run list -R carboncmdr/carboncmdr.github.io --workflow sync-articles.yml --limit 5` 看最近几次的结论；红了就看日志（多半是 social-agent 的文章结构变了，比如新增文章没写一级标题。）。
 
 - [ ] **T18** 逐个项目清理 `.claude/` 目录（其它 harness 遗留物，2026-11-11 立规）（记录：2026-11-11 16:35）
   **背景**：用户 2026-11-11 定：团队只用 pi，Claude Code / CodeBuddy / Codex / DeepSeek Harness 等其它 harness 一律不维护，全局与所有项目的规则 / 工具里都要清理干净。全局侧当天已清完（`~/.claude` 只剩 Claude Code 自己的运行时目录、配置与技能已归档到本机私有目录；`~/.pi/agent` 的规则、文档、脚本同步改完并已发布 agents-infra 镜像）。项目侧只有本项目迁完（`.claude/skills` → `.pi/skills`，PR #58），其余 8 个 Agent 项目还留着 `.claude/`。
