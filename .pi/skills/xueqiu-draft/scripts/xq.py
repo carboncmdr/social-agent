@@ -229,6 +229,23 @@ def split_front_matter(text: str) -> tuple[dict, str]:
     return meta, body
 
 
+SUBSCRIPT_GLUE = "\u180e"  # MONGOLIAN VOWEL SEPARATOR：零宽、行断开类 GL，阻止换行；WJ/ZWJ/ZWNJ/FEFF 会被雪球剔除
+SUB_RE = re.compile(r"([A-Za-z0-9\u03b1-\u03c9])([\u2080-\u209c\u1d62-\u1d6a])")
+CODE_RE = re.compile(r"(```.*?```|`[^`\n]*`)", re.S)
+
+
+def glue_subscripts(text: str) -> str:
+    """把「主变量 + 下标」粘成一个不可拆的整体。
+
+    为什么：下标字符（ₜ ₙ ₀）在中文语境里按表意字符换行，手机窄屏会把 S 和 ₙ 拆到两行；
+    U+180E 属于 GL 类，前后都不允许断行，且零宽不占位，雪球的服务端与编辑器都保留它。
+    """
+    parts = CODE_RE.split(text)
+    for i in range(0, len(parts), 2):
+        parts[i] = SUB_RE.sub(lambda m: m.group(1) + SUBSCRIPT_GLUE + m.group(2), parts[i])
+    return "".join(parts)
+
+
 def render_html(md_text: str) -> str:
     """Markdown → 雪球编辑器能吃的 HTML。
 
@@ -360,7 +377,7 @@ def cmd_push(args) -> int:
     if h1 and not (args.title or meta.get("title")):
         body = body_no_h1
 
-    html = render_html(body)
+    html = render_html(glue_subscripts(body))
     if not html.strip():
         die("正文为空")
 
