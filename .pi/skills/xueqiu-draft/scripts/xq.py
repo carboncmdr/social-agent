@@ -199,9 +199,11 @@ def math_warnings(text: str) -> list[str]:
     for ch in sorted(set(re.findall(r"[\u0300-\u036f]", body))):
         found.append(f"组合字符 U+{ord(ch):04X} 在手机字体上位置会歪（均值写 m、样本夏普写 Sₙ）")
     if re.search(r"\[\d+\]", "\n".join(l for l in body.splitlines() if not l.lstrip().startswith("#"))):
-        found.append("文献引用编号要写成带括号的上标（⁽¹⁾ ⁽²⁾ ⁽³⁾），参考文献列表仍写 [1]；`<sup>` 会被编辑器丢掉")
+        found.append("文献引用编号要写成 [¹] 形式（方括号 + 上标数字），参考文献列表仍写 [1]；`<sup>` 会被编辑器丢掉")
     if re.search(r"[\u4e00-\u9fff][¹²³](?=。)", body):
-        found.append("引用上标缺括号：正文里写 ⁽¹⁾，不要只写 ¹（Unicode 没有上标方括号，用上标圆括号代替）")
+        found.append("引用上标缺方括号：正文里写 [¹]，不要只写 ¹")
+    if re.search(r"[⁽⁾]", body):
+        found.append("引用上标不要用圆括号 ⁽¹⁾，方括号写 [¹]（方括号保持原大小，数字用上标字符）")
     if re.search(r"\$\$|\$[^$\n]{1,200}[_^\\]", body):
         found.append("LaTeX / `$…$` 不会被解析，会被原样显示出来；公式改成 Unicode 纯文本")
     return found
