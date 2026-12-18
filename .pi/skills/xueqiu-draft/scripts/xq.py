@@ -174,6 +174,40 @@ def cmd_login(args) -> int:
 # ---------------------------------------------------------------- Markdown → 雪球 HTML
 
 
+# ---------------------------------------------------------------- 公式排版体检
+
+FENCE_RE = re.compile(r"```.*?```", re.S)
+INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
+
+
+def math_warnings(text: str) -> list[str]:
+    """扫正文里的排版隐患（HTML 角标、段落对齐、组合字符、LaTeX、公式图片）。
+
+    为什么有这一段：雪球长文章编辑器是 ProseMirror，只吃一组固定标签，公式只能
+    写成 Unicode 纯文本；这些写法提交后会被默默吃掉或显示不规整（2026-12-14 实测）。
+    这里只提示、不拦，避免误伤正常正文。
+    """
+    body = INLINE_CODE_RE.sub("", FENCE_RE.sub("", text))
+    found: list[str] = []
+
+    if re.search(r"</?(?:sub|sup)\b", body, re.I):
+        found.append("`<sub>` / `<sup>` 会被编辑器丢掉（例：R<sub>t</sub> 变 Rt），改用 Unicode 下标：Rₜ、H₀、μ₀")
+    if re.search(r"<span[^>]*style", body, re.I):
+        found.append("`<span style=…>` 只认 font-weight，竖排对齐等样式全部丢失")
+    if re.search(r"text-align", body, re.I):
+        found.append("段落对齐不保留：草稿接口能存 text-align，但编辑器打开就丢，发布按 schema 重新序列化")
+    for ch in sorted(set(re.findall(r"[\u0300-\u036f]", body))):
+        found.append(f"组合字符 U+{ord(ch):04X} 在手机字体上位置会歪（均值写 m、样本夏普写 Sₙ）")
+    if re.search(r"\$\$|\$[^$\n]{1,200}[_^\\]", body):
+        found.append("LaTeX / `$…$` 不会被解析，会被原样显示出来；公式改成 Unicode 纯文本")
+    return found
+
+
+def report_math_warnings(text: str) -> None:
+    for w in math_warnings(text):
+        print(f"⚠️ 公式排版：{w}", file=sys.stderr)
+
+
 def split_front_matter(text: str) -> tuple[dict, str]:
     """支持最简单的 YAML 头（title / private / cover），不引第三方依赖。"""
     meta: dict = {}
@@ -312,6 +346,7 @@ def cmd_push(args) -> int:
 
     macro_field = {}
     text = md_path.read_text(encoding="utf-8")
+    report_math_warnings(text)
     meta, body = split_front_matter(text)
 
     h1, body_no_h1 = strip_leading_h1(body)
