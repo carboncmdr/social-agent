@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 变更（并入 apply-agent、更名「社交智能体」，2026-12-23）
+
+- **为什么改**：用户判断「找工作和找合作本质一样，都是展示价值与能力」——投递与社媒内容用的是同一套手艺（证据密度、单变量 A/B、按期望值挑渠道、漏斗归因），而且两条线互为燃料：简历里的硬证据来自博客 / GitHub / 知乎，投递与雇主谈出的一手案例又回到选题。原 apply-agent（Hopkins）单独存在造成同一套资产两处维护。用户同日裁定：Hopkins 身份不留（无实际意义），social-agent 中文名改为「社交智能体」。
+- **改了什么**：① 两个 skill 原样迁入 `.pi/skills/`——`apply-writing`（投递文案生成 + 模板库 + 外展销售纪律）、`teaching-jobs`（免笔试院校教师岗）；② 五个脚本迁入 `scripts/`——`job_fetch.py`（四渠道抓取与打分）、`copy_check.py`（文案红线）、`posting_guard.py`（第三方文本清洗）、`ledger.py`（台账与漏斗）、`job_brief.py`（历史参考，不进日常流程），内部路径从 `docs/` 改为 `docs/apply/`；③ 求职线私有材料搬到 `~/.dev/private/social-agent/docs/apply`（软链接回 `docs/apply`，不进 git）；④ `AGENTS.md` 新增「求职接单线」节（两套口径、渠道、五项职责、平台红线、隐私边界），更新「你是谁」「你的工具」「你的约束」「你的位置」；⑤ TODO 并入：编号用 `A<n>`（等于原 apply-agent 的 `T<n>`），归档条目追加在末尾并入批；⑥ `platforms.md` 的 LinkedIn 条目补「求职线共用」（主动抓岗 + 被动 Profile / Open to Work）；⑦ README 双语更新名称与定位。
+- **验证**：`py_compile` 全部脚本通过；`ledger.py validate`（19 行 / 21 列，错误 0）；`ledger.py stats` 能读出漏斗；迁移后的 skill 路径指向 `docs/apply/`，与软链接一致。
+- **回归风险**：求职线全部业务数据在 `docs/apply/`（私有），公开仓库里只有方法与模板，不含真实姓名 / 台账 / 报价；社媒线原有规则未改。
+
 ### 变更（博客仓库改名与站点迁根路径，2026-12-18）
 
 - **为什么改**：博客仓库从 `carboncmdr/blog` 改名为 `carboncmdr/carboncmdr.github.io`，站点从 `/blog/` 迁到根路径，本项目里的仓库名、线上地址与同步脚本的 clone URL 都要跟着改。
