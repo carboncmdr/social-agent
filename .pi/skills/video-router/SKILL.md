@@ -105,17 +105,21 @@ description: 视频生成模型路由：按输入形态与画质档位，在 Min
 两个脚本分工明确：`route.py` 只做决策，`run.py` 只做执行，互不替代。
 
 ```bash
-# 1. 先问选哪个、多少钱
+# 1. 先问选哪个、多少钱（auto 默认为有活动价的渠道）
 python3 <skill_dir>/scripts/route.py --duration 15 --resolution 1080 --mode final --refs 8
 
-# 2. 按决策执行（provider 与参数照抄上一步结果）
+# 2. 按决策执行（provider、channel 与参数照抄上一步结果）
 python3 <skill_dir>/scripts/run.py --provider magi2 --prompt "分镜脚本文本" \
     --image ./shot1.png:first --duration 15 --out ./out/shot1.mp4
+
+# H3 走 TokenPlus 活动价（需要 TOKENPLUS_API_KEY）
+python3 <skill_dir>/scripts/run.py --provider h3 --channel tokenplus \
+    --prompt "分镜脚本文本" --duration 12 --resolution 768P --out ./out/shot1.mp4
 ```
 
-`run.py` 只提交一个 provider 的任务，没有 fallback 分支：余额不足直接退出码 2，不重试、不换模型、不降档。**它现在只认 `--provider h3` 与 `--provider magi2`（官方直连），TokenPlus 通道还没接进脚本**——要跑活动价，得按 `references/tokenplus.md` 的端点自己发请求，或先给 `run.py` 加一个 `tokenplus` 分支（登记在 TODO T25）。Batch 通道要提交 JSONL，脚本暂不封装，按 `references/magi-2.md` 的说明走平台离线批量接口。
+`run.py` 只提交一个 provider 的任务，没有 fallback 分支：余额不足直接退出码 2，不重试、不换模型、不降档。**H3 已支持 `--channel tokenplus`（走活动价，需要 `TOKENPLUS_API_KEY`）；MAGI-2 的 TokenPlus 通道还没接**，实时 1080P 要么用 `--channel direct` 直连，要么按 `references/tokenplus.md` 的端点手发请求。Batch 通道要提交 JSONL，脚本暂不封装，按 `references/magi-2.md` 的说明走平台离线批量接口。
 
-`route.py` 也只输出一个主选，不给自动备选——备选要不要用由用户决定。
+`route.py` 也只输出一个主选，不给自动备选——备选要不要用由用户决定。它算出的是**选中的那个渠道**的价（`--channel auto` 默认：有活动价就走 TokenPlus），`--channel direct` 可强制按直连算。
 
 ## 失败处理
 

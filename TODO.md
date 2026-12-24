@@ -60,9 +60,9 @@
 
 - [ ] **T25** 跟踪 TokenPlus 视频活动价，结束后把路由的渠道默认值改回官方直连（记录：2026-12-24 13:40；2026-12-24 15:30 更新：接口已确认并实测跑通，结论与端点见 `docs/research/tokenplus-video.md`，路由已接）
   **背景**：TokenPlus 上同一个 MiniMax-H3 活动价 768P ¥0.125/秒、2K ¥0.20/秒（官方直连 ¥0.50 / ¥0.80），比我们最便宜的 H3-Lite 480P（¥0.16）还低 22%；MAGI-2 实时 1080P ¥0.45（直连 ≈¥0.54），但 Batch 只有直连便宜（≈¥0.33）。接口不是没有文档，是在**每个模型详情页下方的「快速开始」区**（数据接口 `GET /portal/api/v1/model-services/{id}/call-instructions`，公开无需鉴权），路径形式 `https://api.tokenplus.cn/v1/<服务商标识>/<上游原生路径>`；2026-12-24 15:26 实跑一条 4 秒 768P：1344×768 h264+aac、4.46 秒、扣费 CNY 0.50，与标价一致。**折扣是平台级活动（二五折），2026-12-23 生效，未标结束时间。**
-  **已做**：`video-router` 新增 `references/tokenplus.md`（端点、价目表、计费差异、实测记录），SKILL.md 加「渠道差价」节与 `TOKENPLUS_API_KEY`；决策表不动（它管的仍是选哪个模型）。
-  **要做什么**：① 每次用活动价前看一眼价格页（无结束时间，随时可能回到原价）；② 活动结束后把渠道默认值改回官方直连，或确认两边同价后保留；③ 若要脚本化，给 `scripts/run.py` 加 tokenplus provider 分支（路径前缀 `/v1/minimax`、`/v1/sandai`，余额不足识别为 HTTP 402 `insufficient_balance_error`）；④ Vidu Q4 1080P ¥0.35 可单独试一次成片率，它是唯一在 1080P 段比 MAGI-2 便宜的选项。
-  **完成标准**：活动结束后渠道默认值已改回或已确认同价；`run.py` 分支可用（若做了）。
+  **已做**：`video-router` 新增 `references/tokenplus.md`（端点、价目表、计费差异、实测记录），SKILL.md 加「渠道差价」节与 `TOKENPLUS_API_KEY`；决策表加「渠道」列；`run.py` 新增 `--channel tokenplus`（H3，实测跑通一条 4 秒 768P）、`route.py` 新增 `--channel auto|direct|tokenplus` 并默认按活动价算（`TP_PROMO_ACTIVE` 开关）。
+  **要做什么**：① 每次用活动价前看一眼价格页（无结束时间，随时可能回到原价）；② 活动结束后把 `route.py` 的 `TP_PROMO_ACTIVE` 改成 False、决策表渠道列改回直连；③ 若要 MAGI-2 实时 1080P 也走 TokenPlus，给 `run.py` 加 magi2 + tokenplus 分支（端点 `/v1/sandai/v2/generations`，首尾帧走 `/compatible/ark/api/v3/...`，素材上传 `/v1/assets` 是否透传待验）；④ Vidu Q4 1080P ¥0.35 可单独试一次成片率。
+  **完成标准**：活动结束后开关与决策表已改回；MAGI-2 分支可用（若做了）。
 
 - [ ] **T23** `docs/brand/ip-kit.md` 按“碳基长官”口径整体重写（记录：2026-11-20 17:50）
   **背景**：这份文件写于 2026-10-22，对外名写的是“南风 AI”、群名写的是“AI 实战派”，而且明确立了“群名与个人 IP 刻意分开”。此后两条裁定都反了：2026-11-16 对外名改判“碳基长官”，2026-11-20 群名改为带 IP 名的「碳基長官の交流群」。已在文件头加了“已部分过时”标注，防止被照错，但整份文档仍然与现状相反。

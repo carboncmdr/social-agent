@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 新增（脚本支持 TokenPlus 活动价通道，2026-12-24）
+
+- **为什么改**：文档层已经默认走 TokenPlus 活动价，但 `run.py` 只认直连、`route.py` 按直连价算，两者脱节——要真用活动价只能手发请求，报价也会高报三倍。
+- **改了什么**：① `run.py` 新增 `--channel direct|tokenplus`（默认 direct），H3 走 tokenplus 时用 `TOKENPLUS_API_KEY` 与 `/v1/minimax` 前缀、model 自动换 `minimax/minimax-h3`、图生视频不传 `ratio`、余额不足识别增加 402；MAGI-2 + tokenplus 未接，调用时给明确提示；② `route.py` 新增 `--channel auto|direct|tokenplus`（默认 auto），新增 `TP_PROMO_ACTIVE` 开关与活动价表，草稿档在活动价下改走 H3 768P（¥0.125）而不是 H3-Lite（¥0.16），MAGI-2 实时改按 ¥0.45 算，渲染加「渠道」行与两个价格基线日期；③ SKILL.md 执行流程补 tokenplus 示例并去掉「脚本未接」的旧说法；④ T25 改成「活动结束后关 `TP_PROMO_ACTIVE`」。
+- **验证**：`py_compile` 通过；`route.py` 六个分支实跑价格对得上（768P 15 秒 ¥1.88、草稿 8 秒 ¥1.00、2K 15 秒 ¥3.00、Batch 20 秒 ¥6.69、实时 10 秒 ¥4.50、首尾帧 12 秒 ¥1.50）；`run.py --channel tokenplus` 实跑一条 4 秒 768P：1344×768 h264+aac、4.46 秒、800 KB，扣费 CNY 0.50。
+- **回归风险**：`route.py` 把草稿档从 H3-Lite 改成 TokenPlus 768P，如果只想用直连，加 `--channel direct` 就回到旧行为；活动价结束后把 `TP_PROMO_ACTIVE` 改成 False，全部回到直连价。
+
 ### 修正（路由表的渠道列与铁律二自相矛盾，2026-12-24）
 
 - **为什么改**：上一轮把「渠道差价」当独立一节加进去，但决策表没动，造成三处自相矛盾：① 决策表首行还写「草稿用 H3-Lite ¥0.16」，而活动价 H3 768P 是 ¥0.125；② 铁律二写「任何一边余额不足不许自动切到另一边」，而现在有三个账户；③「要低清草稿只能用 H3-Lite」这句结论已被活动价推翻。

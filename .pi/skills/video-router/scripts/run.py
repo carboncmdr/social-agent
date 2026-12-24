@@ -7,15 +7,20 @@
 
 用法：
     python3 run.py --provider h3 --prompt "..." --image first.png:first \
-        --duration 10 --resolution 768 --out out.mp4
+        --duration 10 --resolution 768P --out out.mp4
     python3 run.py --provider magi2 --prompt "..." --image a.png:ref \
         --image b.png:first --duration 10 --out out.mp4
+    # 走 TokenPlus 活动价（目前只支持 H3）：
+    python3 run.py --provider h3 --channel tokenplus --prompt "..." \
+        --duration 10 --resolution 768P --out out.mp4
 
 环境变量：
-    MINIMAX_API_KEY   H3 密钥（国内站）
-    SAND_API_KEY      MAGI-2 密钥
-    MINIMAX_API_BASE  可选，默认 https://api.minimax.cn
-    SAND_API_BASE     可选，默认 https://api.sand.ai
+    MINIMAX_API_KEY     H3 密钥（国内站）
+    SAND_API_KEY        MAGI-2 密钥
+    TOKENPLUS_API_KEY   TokenPlus 转发通道密钥（--channel tokenplus 用）
+    MINIMAX_API_BASE    可选，默认 https://api.minimax.cn
+    SAND_API_BASE       可选，默认 https://api.sand.ai
+    TOKENPLUS_API_BASE  可选，默认 https://api.tokenplus.cn/v1
 """
 
 import argparse
@@ -120,10 +125,27 @@ def poll(fetch, interval, timeout_s):
 
 
 def h3_run(args):
-    key = os.environ.get("MINIMAX_API_KEY")
-    if not key:
-        fail("缺少 MINIMAX_API_KEY")
-    base = os.environ.get("MINIMAX_API_BASE", "https://api.minimax.cn")
+    via_tp = args.channel == "tokenplus"
+    if via_tp:
+        key = os.environ.get("TOKENPLUS_API_KEY")
+        if not key:
+            fail("缺少 TOKENPLUS_API_KEY（--channel tokenplus 需要）")
+        base = os.environ.get("TOKENPLUS_API_BASE", "https://api.tokenplus.cn/v1").rstrip("/") + "/minimax"
+        default_model = "minimax/minimax-h3"
+        balance_hint = (
+            "TokenPlus 余额不足（402 insufficient_balance_error）。已停止，未切换模型、未降档。"
+            "充值后重新执行；充值页 https://www.tokenplus.cn/account/recharge"
+        )
+    else:
+        key = os.environ.get("MINIMAX_API_KEY")
+        if not key:
+            fail("缺少 MINIMAX_API_KEY")
+        base = os.environ.get("MINIMAX_API_BASE", "https://api.minimax.cn")
+        default_model = "MiniMax-H3"
+        balance_hint = (
+            "MiniMax 余额不足（status_code 1008）。已停止，未切换模型、未降档。"
+            "充值后重新执行；充值页 https://platform.minimax.cn/user-center/payment/balance"
+        )
 
     roles = {"first": "first_frame", "last": "last_frame", "ref": "reference_image"}
     content = [{"type": "text", "text": args.prompt}]
@@ -144,26 +166,27 @@ def h3_run(args):
         content.append({"type": "audio_url", "audio_url": {"url": item}, "role": "reference_audio"})
 
     payload = {
-        "model": args.model or "MiniMax-H3",
+        "model": args.model or default_model,
         "content": content,
         "resolution": args.resolution or "768P",
         "duration": args.duration,
-        "ratio": args.ratio,
     }
+    # TokenPlus 的图生视频跟图片宽高比，不要传 ratio；纯文生必须传。
+    if not (via_tp and any(c.get("role") in ("first_frame", "last_frame") for c in content)):
+        payload["ratio"] = args.ratio
+
     created = request_json("POST", f"{base}/v2/video_generation", key, payload)
+    if created.get("_http_status") == 402 or (created.get("error") or {}).get("type") == "insufficient_balance_error":
+        fail(balance_hint, EXIT_BALANCE)
     resp = created.get("base_resp") or {}
     if resp.get("status_code") == 1008:
-        fail(
-            "MiniMax 余额不足（status_code 1008）。已停止，未切换模型、未降档。"
-            "充值后重新执行；充值页 https://platform.minimax.cn/user-center/payment/balance",
-            EXIT_BALANCE,
-        )
+        fail(balance_hint, EXIT_BALANCE)
     if created.get("_http_status") or resp.get("status_code"):
         fail(f"提交失败：{json.dumps(created, ensure_ascii=False)}")
     task_id = created.get("task_id") or (created.get("task") or {}).get("id")
     if not task_id:
         fail(f"未拿到 task_id：{json.dumps(created, ensure_ascii=False)}")
-    print(f"H3 任务已提交：{task_id}")
+    print(f"H3 任务已提交（{'TokenPlus' if via_tp else '直连'}）：{task_id}")
 
     def fetch():
         state = request_json("GET", f"{base}/v2/query/video_generation/{task_id}", key)
@@ -173,6 +196,9 @@ def h3_run(args):
     url = (done.get("content") or {}).get("url")
     if not url:
         fail(f"任务完成但没拿到视频地址：{json.dumps(done, ensure_ascii=False)}")
+    usage = done.get("usage") or {}
+    if usage:
+        print(f"用量：{json.dumps(usage, ensure_ascii=False)}")
     download(url, args.out)
 
 
@@ -265,6 +291,12 @@ def magi_run(args):
 def main():
     parser = argparse.ArgumentParser(description="提交视频生成任务并下载结果")
     parser.add_argument("--provider", choices=["h3", "magi2"], required=True)
+    parser.add_argument(
+        "--channel",
+        choices=["direct", "tokenplus"],
+        default="direct",
+        help="direct=官方直连（默认）；tokenplus=走 TokenPlus 转发，活动价更便宜（目前只支持 H3）",
+    )
     parser.add_argument("--prompt", required=True)
     parser.add_argument(
         "--image",
@@ -286,8 +318,19 @@ def main():
     if args.provider == "h3":
         if args.duration > 15:
             fail("H3 单条最长 15 秒，超过请改用 MAGI-2")
+        if args.duration < 4:
+            fail("H3 最短 4 秒")
+        if args.channel == "tokenplus" and args.model and not args.model.startswith("minimax/"):
+            fail(
+                "TokenPlus 通道的 model 要用平台标识 minimax/minimax-h3（不是 MiniMax-H3）"
+            )
         h3_run(args)
     else:
+        if args.channel == "tokenplus":
+            fail(
+                "MAGI-2 走 TokenPlus 还没接进脚本。实时 1080P 可按 references/tokenplus.md "
+                "的端点手发请求（/v1/sandai/v2/generations），或用 --channel direct 直连"
+            )
         if args.duration > 30:
             fail("MAGI-2 单条最长 30 秒")
         magi_run(args)
