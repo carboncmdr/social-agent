@@ -1,8 +1,8 @@
 # TokenPlus 视频生成模型 vs 现有视频路由：性价比调研
 
-> **结论一句话**：TokenPlus 把同一个 MiniMax-H3 卖得很便宜（促销期内 768P 便宜 75%、2K 便宜 75%），便宜到超过我们最便宜的草稿档；但它现在**没有公开可调用的视频接口**，脚本化落地前不能改路由表。新增的 Kling / Vidu / PixVerse / 万相四个系列在 720P 到 1080P 这个主力区间里比现有选择贵，不构成替换理由。
+> **结论一句话**：TokenPlus 把同一个 MiniMax-H3 卖得很便宜（活动期内 768P 便宜 75%、2K 便宜 75%），便宜到超过我们最便宜的草稿档，接口也已经实测跑通；但它没标活动结束时间，批量与 1080P 两条路仍是直连更划算。
 >
-> 采集时间：2026-12-24 13:30（北京时间）。价格会变，用之前重新核对模型详情页。
+> 采集时间：2026-12-24 13:30，接口与实测更新于同日 15:30（北京时间）。价格会变，用之前重新核对模型详情页。
 
 ## 1. 采集口径
 
@@ -85,21 +85,43 @@
 
 **三、新增的四个系列都不构成替换理由。** 在 720P 到 1080P 这段主力区间，最低的是 Vidu Q4 的 ¥0.35（比 MAGI-2 便宜 22%），其余全部高于我们现在的选择：Kling 4.0 的 1080P 要 ¥1.185，是 H3 2K 折后价的 5.9 倍。Kling 与 PixVerse 的价值在 4K 与 30 到 60 秒长镜头，那是我们现在不做、也不需要的能力。
 
-## 6. 现在不能直接照搬的四个原因
+## 6. 接口确认了吗：确认了，位置在模型详情页下方
 
-**一、没有公开可调用的视频接口，这是硬阻塞。** 实测三件事：
+我第一版报告写的是「没有公开文档」，这个结论是错的。错因：我只扫了文档站（`/docs/llms.txt` 的接口目录里确实只有 Chat / Messages / Responses / Gemini / Embeddings / Rerank / Batches / Files），没看模型详情页最下方的「快速开始」区。那一段是客户端加载的，静态抓 HTML 只会看到“正在加载调用说明”这句占位文字。
 
-1. `POST https://api.tokenplus.cn/v1/chat/completions` 带 `model: minimax/minimax-h3` 返回 400，原文是「The selected model does not support this API endpoint」，说明视频模型不走对话接口；
-2. 文档站的 API 目录（`/docs/llms.txt` 列出全部页面）里只有 Chat Completions、Messages、Responses、Gemini generateContent、Embeddings、Rerank、Batches、Files 八类，**没有任何视频生成接口的文档**；
-3. 按常见命名猜了二十多个候选路径（`/v1/video/generations`、`/v1/videos`、`/v2/video_generation`、`/v1/video-generation` 等），全部 404；同期 `/v1/images/generations` 是存在的（返回参数缺失错误），说明不是路径前缀的问题。
+正确答案：**每个视频模型的文档都在它详情页下方的「快速开始」区**；数据来自公开接口 `GET https://www.tokenplus.cn/portal/api/v1/model-services/{modelServiceId}/call-instructions`（不需要登录，`modelServiceId` 就是详情页 URL 里那串 UUID）。八个模型全部能拿到完整说明。
 
-视频模型现在只能从站点页面用，`run.py` 没有可对接的文档化端点。想脚本化，得先找 TokenPlus 问清楚，或者等他们发文档。
+接口形式是「上游原生协议加服务商前缀」：`https://api.tokenplus.cn/v1/<服务商标识>/<上游原生路径>`。
 
-**二、便宜的是活动价，活动结束就回到官方价。** 五个系列都带平台级折扣，H3 那档叫「二五折」，生效时间 2026-12-23 11:15（接入当天），折扣对象是全平台，**结束时间未标注**（`period_policy` 为空）。折扣一停，H3 回到 ¥0.50 / ¥0.80，与官方直连完全一样，那时性价比是持平。所以这件事的风险是「优势消失」，不是「被套牢」。
+| 模型 | 服务商标识 | 创建任务 | 查询 |
+|---|---|---|---|
+| MiniMax-H3 | `minimax` | `POST /v2/video_generation` | `GET /v2/query/video_generation/{task_id}` |
+| MAGI-2 | `sandai` | `POST /v2/generations`；Ark 兼容 `/compatible/ark/api/v3/contents/generations/tasks` | `GET /v2/generations/{id}` |
+| Kling 4.0 / 4.5 | `kling` | `POST /text-to-video/{model}`、`/image-to-video/{model}` | `GET /tasks?task_ids=` |
+| Vidu Q4 | `vidu` | `POST /ent/v2/text2video`、`/img2video`、`/start-end2video` | `GET /ent/v2/tasks/{task_id}/creations` |
+| PixVerse V7 | `pixverse-v7` | `POST /openapi/v2/video/text/generate` | `GET /openapi/v2/video/result/{video_id}` |
+| HappyWan | `happywan` | `POST /api/v1/services/aigc/video-generation/video-synthesis` | `GET /api/v1/tasks/{task_id}` |
 
-**三、便宜的那条渠道是聚合渠道，可用性只有一个样本。** 「TokenPlus 优选」这条渠道的上游标识是 `oiioii`，页面记的可用性 100%（单点观测，不是统计窗口内的服务承诺）；MiniMax 官方那条渠道的可用性是空值，没采集到。按官方标价的四分之一卖，更像平台补贴拉新，不太像稳定的上游成本结构。
+MAGI-2 的 Ark 兼容通道也开着，所以首尾帧在 TokenPlus 这边同样能做。H3 另有三项：提示词增强 `POST /v2/h3_context_ir`（只返回文本，按 token 计费）、768P 转 2K `POST /v2/video_regeneration`、取消 `DELETE /v2/video_generation/{task_id}`。
 
-**四、参考图计费口径没查到，多参考场景要先算一遍。** 官方 H3 前 5 张参考图免费、超出按 ¥0.20/张；TokenPlus 把「输入图片数」列成独立计费项（优选 ¥0.05/张、官方渠道 ¥0.148/张，原价 ¥0.20/张），但**是否同样给前 5 张免费没查到**。按 8 张参考图算：官方 ¥0.60；TokenPlus 若全部计费是 ¥0.40（仍便宜），若同样全部计费则 5 张以内反而比官方贵 ¥0.25。带参考图的分镜要按实际情况重新算。
+## 6.1 实测：真跑了一条
+
+2026-12-24 15:26，`minimax/minimax-h3`、768P、4 秒、16:9、纯文生：
+
+- 出片耗时约 2 分钟（查询间隔 10 秒，第 12 次查到时为 succeeded）
+- `usage`：`output_seconds` 4、`input_seconds` 0、`input_image_count` 0
+- 成片 1344×768、h264 + aac、4.46 秒、672 KB
+- 扣费 CNY 0.50（4 秒 × 0.125），与页面标价一致
+
+顺带把两个原本待核的口径确认了：图片是**每个任务前 5 张免费、第 6 张起收费**（与官方一致，优选渠道收 CNY 0.05/张）；只有成功的任务收费，失败、超时、取消都不收费，但创建时会按最高用量预扣，余额不够直接返回 402。
+
+## 6.2 仍要注意的三点
+
+**一、便宜的是活动价，活动结束就回到官方价。** 五个系列都带平台级折扣，H3 那档叫「二五折」，生效时间 2026-12-23 11:15（接入当天），折扣对象是全平台，**结束时间未标注**（`period_policy` 为空）。折扣一停，H3 回到 ¥0.50 / ¥0.80，与官方直连完全一样，那时性价比是持平。所以这件事的风险是「优势消失」，不是「被套牢」。
+
+**二、便宜的那条渠道是聚合渠道，可用性只有一个样本。** 「TokenPlus 优选」这条渠道的上游标识是 `oiioii`，页面记的可用性 100%（单点观测，不是统计窗口内的服务承诺）；MiniMax 官方那条渠道的可用性是空值，没采集到。按官方标价的四分之一卖，更像平台补贴拉新，不太像稳定的上游成本结构。需要卡交付时间的长片走官方直连。
+
+**三、批量通道缺失。** TokenPlus 的 `/v1/batches` 只支持 Chat Completions 与 Embeddings，MAGI-2 的 Batch 便宜价（≈¥0.33/秒）只有 Sand.ai 直连能拿。
 
 另外两处小差异：TokenPlus 的 H3 只挂 768P 与 2K 两档，没有 H3-Lite 与 Highspeed；页面上「视频并发限流」这项配置明确写着「当前仅保存配置，网关暂未执行项目视频并发限流」，等于批量跑没有被平台层限速保护。
 
@@ -107,15 +129,13 @@
 
 **当下（能做和不能做的）**：
 
-1. **不改路由表**。视频接口还没通，改决策表等于写一条执行不了的规则。
-2. **先确认两件事**：① 视频模型怎么调（问 TokenPlus 是否兼容各自上游的原生协议）；② 二五折的结束时间。
-3. **把这次的价格基线记下来**，作为促销结束后的对照（H3 768P ¥0.50、2K ¥0.80 两边一致，可以直接横向比）。
+1. **视频路由的模型选择不动**，但加一层「去哪儿买」：H3 的 768P / 2K 与 MAGI-2 实时走 TokenPlus 活动价，MAGI-2 Batch 继续直连。这条已落进 `video-router` skill（新增 `references/tokenplus.md`）。
+2. **草稿阶段改成 TokenPlus H3 768P**（¥0.125，比 H3-Lite 480P 的 ¥0.16 更便宜且更清楚），H3-Lite 降为备用——TokenPlus 不可用或活动结束时才用。
+3. **每次用活动价前重新核对价格**：没有标注结束时间，促销一停就回到与官方相同的价，那时走哪边都行。
+4. Kling、Vidu、PixVerse、HappyWan 先不进决策表。Vidu Q4 1080P ¥0.35 值得单独试一次成片率，它是唯一在 1080P 段比 MAGI-2 便宜的选择，但它是 Preview 版、上限只有 16 秒。
 
 **接口通了以后怎么接**：
 
-1. 路由层加一层「渠道」，别换模型：H3 的 768P 与 2K、MAGI-2 的实时 1080P 走 TokenPlus，`run.py` 增加一个 provider 分支；
-2. MAGI-2 的 Batch 继续走 Sand.ai 直连，不要搬到 TokenPlus（那边没有视频批量）；
-3. 草稿阶段改成「TokenPlus H3 768P」，H3-Lite 降为备用（TokenPlus 不可用时才用）；
-4. Kling、Vidu、PixVerse、HappyWan 先不进决策表。Vidu Q4 1080P ¥0.35 值得单独试一次成片率，它是唯一在 1080P 段比 MAGI-2 便宜的选择，但它是 Preview 版、上限只有 16 秒。
+**落地写法（已落进 skill）**：`video-router` 新增 `references/tokenplus.md`（端点、价目表、计费差异、实测记录），SKILL.md 加一节「渠道差价」与 `TOKENPLUS_API_KEY` 环境变量；决策表本身不改，它管的仍然是选哪个模型。
 
-**值不值得投入的判断依据**：便宜 75% 是真的，前提是促销还在、接口能调、成片率和官方渠道一致。三件事都成立时，一万元产出的 768P 素材从 5.6 小时涨到 22.2 小时；促销一结束，这 75% 立刻归零。所以顺序是「先确认接口，再谈切换」，而不是先改规则去等接口。
+**值不值得投入的判断依据**：便宜 75% 是真的，它是活动价。活动在时，一万元产出的 768P 素材从 5.6 小时涨到 22.2 小时；活动一停，这 75% 立刻归零。所以每次用之前看一眼价格页，是不会错的一步。
