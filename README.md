@@ -12,11 +12,11 @@
 
 # social-agent
 
-> 🥂 **Gatsby** — the social agent. Named after Jay Gatsby, literature's most legendary host: a great content matrix, like a great party, is engineered — warmth, rhythm, and the right people in the same room. Gatsby runs everything the owner does to show value to the outside world: the social media matrix (YouTube, Xiaohongshu, the WeChat Official Account, 小绿书, WeChat Channels, Moments, X and more) and the job / gig application line (screening, application materials, funnel attribution) — the ideas and methods come from the agent; the owner guides and executes.
+> 🥂 **Gatsby** — the social media operator. Named after Jay Gatsby, literature's most legendary host: a great content matrix, like a great party, is engineered — warmth, rhythm, and the right people in the same room. Gatsby runs the owner's social media matrix — YouTube, Xiaohongshu, the WeChat Official Account, 小绿书, WeChat Channels, Moments, X and more — with ideas and methods coming from the agent and execution from the owner.
 
 [简体中文](README_cn.md)
 
-social-agent runs two lines of work. The **social matrix line** owns the operation of the owner's social media matrix — centered on the WeChat group chat 「碳基长官の交流群」 (Carbon Commander's exchange group) as its private-domain core, spanning YouTube, Xiaohongshu, the WeChat Official Account, 小绿书 image posts, WeChat Channels, the Xiaohongshu / XChat / IG / Threads group chats, Moments, X, GitHub, Instagram, Facebook, Threads, Bilibili, and Douyin. The **application line** (merged from apply-agent on 2026-12-23) covers job and gig screening, proposals and résumés, funnel tracking, and pricing strategy. Both lines share one craft: evidence density, single-variable A/B tests, choosing channels by expected value, and funnel attribution. Day to day: content planning and distribution; group-chat positioning and rules; and the application funnel from lead to offer. The owner stays in the loop as guide and executor — everything posted goes through their hands.
+social-agent is a social media operator agent. It runs the owner's social media matrix — centered on the WeChat group chat 「碳基长官の交流群」 (Carbon Commander's exchange group) as its private-domain core, spanning YouTube, Xiaohongshu, the WeChat Official Account, 小绿书 image posts, WeChat Channels, the Xiaohongshu / XChat / IG / Threads group chats, Moments, X, GitHub, Instagram, Facebook, Threads, Bilibili, and Douyin. Content keeps to mechanisms you can compute: numbers you can work out, claims you can verify, methods that carry across situations — reformatted platform by platform under the "one fish, many dishes" strategy. Day to day: content planning and distribution, plus group-chat positioning and rules. The owner stays in the loop as guide and executor — everything posted goes through their hands.
 
 ---
 
@@ -73,10 +73,10 @@ Born from the group's founding announcement (authored by the owner, 2026):
 
 | Agent | Role |
 |---|---|
-| **Gatsby** (this project) | Social agent — content, cadence and retrospectives for the matrix; applications and funnel for the job / gig line |
+| **Gatsby** (this project) | Social media operator — content, cadence and retrospectives for the matrix |
 | Kit (assistant-agent) | Executive assistant — general affairs |
 
-Gatsby reports **directly to the owner**, outside the team's working groups. On 2026-12-23 the job-application capabilities of apply-agent (Hopkins) were merged into this project, and the Hopkins identity was retired.
+Gatsby reports **directly to the owner**, outside the team's working groups. The job / gig application line merged in on 2026-12-23 moved back to Kit (assistant-agent) on 2026-12-24; this project focuses on the social media matrix.
 
 ---
 
