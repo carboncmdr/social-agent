@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 变更（求职接单线转回 Kit、中文名改回「社媒运营」，2026-12-24）
+
+- **为什么改**：用户 2026-12-24 决定把求职接单线整套能力转回 Kit（assistant-agent）——那条线的渠道（电鸭 / Upwork / 教师岗）、台账与报价策略跟社媒矩阵不是同一套日常动作，留在同一项目里只会让两边的 skill、脚本与上下文互相牵连；同时把本项目中文名从「社交智能体」改回「社媒运营」，与它实际承担的工作对齐。
+- **改了什么**：① 删除 `.pi/skills/apply-writing/`、`.pi/skills/teaching-jobs/`、`scripts/job_fetch.py`、`scripts/ledger.py`、`scripts/copy_check.py`、`scripts/posting_guard.py`、`scripts/job_brief.py`；② 删除 `docs/apply` 软链接（业务数据本体已搬到 `~/.dev/private/assistant-agent/docs/apply/`），`.gitignore` 里没有对应条目；③ `AGENTS.md` 删掉「求职接单线」整节以及 skill / 脚本 / 求职隐私边界条目，引言、「你是谁」「你的位置」改回「社媒运营」、不再提两条业务线；④ `TODO.md` 删掉全部 A 条目（2026-12-23 并入批已转走），`TODO-archive.md` 该批加注「已转回 Kit」；⑤ `README.md` / `README_cn.md` / `MEMO.md` / `platforms.md` 的中文名与角色描述改回「社媒运营」，`platforms.md` 的 LinkedIn 条目改成只讲 Profile 被动线。
+- **验证**：全库 grep 复核，求职接单相关引用只剩历史注记（`TODO.md` / `TODO-archive.md` / 本 CHANGELOG 的说明文字）。
+- **回归风险**：求职接单线的 skill 引用、脚本路径与私有数据路径此后都指向 assistant-agent 侧，本项目不再持有；在 social-agent 会话里遇到投递 / 找岗需求应转给 Kit。旧数据需要回看时，从 `~/.dev/private/assistant-agent/docs/apply/` 取。
+
 ### 修正（把「说了行它就停手」这句不成话的表达改掉，2026-12-24）
 
 - **为什么改**：用户读年末那封信时指出，「它每轮都在试着改，你迟早会说行，说了行它就停手」不是普通话的正常说法——「说了行」接不上后面的分句，是凭语感凑出来的对仗句。更麻烦的是它此前被当作「正确写法」写在 `AGENTS.md` 的禁用句式表与已纠正清单里，不改会继续污染后面每一篇稿子。
