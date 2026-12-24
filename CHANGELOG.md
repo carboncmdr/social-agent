@@ -1,5 +1,12 @@
 # CHANGELOG
 
+### 变更（TokenPlus 视频接口接进路由，2026-12-24）
+
+- **为什么改**：上一轮调研的结论「TokenPlus 视频模型没有公开接口」是错的——接口在**每个模型详情页下方的「快速开始」区**（数据接口 `GET /portal/api/v1/model-services/{id}/call-instructions`，公开无需鉴权），我只扫了 `/docs` 站的接口目录就下了结论。用户指出后重新取证并实跑了一条，确认可用。
+- **改了什么**：① `video-router` 新增 `references/tokenplus.md`（服务商前缀形式的端点表、活动价目表、计费差异、实测记录、什么时候不该用）；② `SKILL.md` 加「渠道差价：同一个模型去哪家买」一节，调用准备加 `TOKENPLUS_API_KEY` 与 `TOKENPLUS_API_BASE`，余额不足识别加 HTTP 402 一行，参考文件清单加一行，description 补渠道维度；③ `docs/research/tokenplus-video.md` 把「没有接口」一节改成真实的接口位置与端点表，补实测与计费确认，重排第 6、7 节；④ `TODO.md` 的 T25 改成「跟踪活动价、结束后改回直连」。
+- **验证**：2026-12-24 15:26 实跑 `minimax/minimax-h3` 768P 4 秒：succeeded，`usage.output_seconds` 4，成片 1344×768 h264+aac 4.46 秒 672 KB，扣费 CNY 0.50，与页面标价一致；`check_description.py` 通过（描述长度在 1024 以内）。
+- **回归风险**：决策表的模型分工未改，只加了「去哪儿买」一层；活动价结束时会回到与官方相同价，届时按 T25 改回直连。
+
 ### 新增（TokenPlus 视频模型性价比调研，2026-12-24）
 
 - **为什么做**：用户问 TokenPlus 刚接入的视频生成模型是否比 `video-router` skill 里现用的模型性价比更高，要先算清价格再决定要不要切渠道。

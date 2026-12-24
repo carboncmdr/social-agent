@@ -1,6 +1,6 @@
 ---
 name: video-router
-description: 视频生成模型路由：按输入形态与画质档位，在 MiniMax H3 与 MAGI-2 之间选定一个，给出可直接执行的接口参数与成本预估。MUST USE 当要生成视频、跑分镜、图生视频、文生视频、首尾帧转场、多参考生成，或问「用哪个视频模型」「这条片子多少钱」「H3 还是 MAGI-2」「批量跑视频」「余额不够怎么办」时。内含 2026-12 的价格基线、两家官方接口参数、批量 API 折扣与草稿省钱策略。余额不足时按规则暂停并提示用户，不自动换模型。NOT for：写脚本文案、视频剪辑转码（用 video-editing）、分镜配图生成（用图像模型）。
+description: 视频生成模型路由：按输入形态与画质档位，在 MiniMax H3 与 MAGI-2 之间选定一个，并决定同一个模型去哪家买（官方直连还是 TokenPlus 活动价），给出可直接执行的接口参数与成本预估。MUST USE 当要生成视频、跑分镜、图生视频、文生视频、首尾帧转场、多参考生成，或问「用哪个视频模型」「这条片子多少钱」「H3 还是 MAGI-2」「批量跑视频」「余额不够怎么办」「换家更便宜的吗」时。内含 2026-12 的价格基线、两家官方接口参数、批量 API 折扣与草稿省钱策略。余额不足时按规则暂停并提示用户，不自动换模型。NOT for：写脚本文案、视频剪辑转码（用 video-editing）、分镜配图生成（用图像模型）。
 ---
 
 # 视频生成路由
@@ -29,6 +29,7 @@ description: 视频生成模型路由：按输入形态与画质档位，在 Min
 |---|---|
 | MiniMax | `base_resp.status_code == 1008`（注意 HTTP 可能是 200） |
 | Sand.ai | HTTP 400，`code == "insufficient_credits"` |
+| TokenPlus | HTTP 402，`error.type == "insufficient_balance_error"`（先预扣，余额不够就直接返回） |
 
 ## 决策表
 
@@ -52,6 +53,19 @@ description: 视频生成模型路由：按输入形态与画质档位，在 Min
 - **首尾帧与多参考图互斥**，两家规则一致。一次请求里带了参考图、参考视频或参考音频，就不能再带首帧或尾帧，反之亦然。两样都要，拆成两次生成。
 - **MAGI-2 只能 1080P**，没有 480P 或 720P 档。要低清草稿只能用 H3-Lite，这是 H3 唯一不可替代的价格优势。
 
+## 渠道差价：同一个模型去哪家买
+
+选完模型还有一层：**同一个模型可以在 TokenPlus 上买，活动价可能比官方直连便宜很多**（2026-12-24 核对：H3 768P 活动价 CNY 0.125/秒，官方 CNY 0.50；2K 是 0.20 对 0.80）。直连与 TokenPlus 转发的是同一个模型、同一套参数，换渠道不用重摸成片率，这一点与换模型不同。
+
+| 情况 | 走哪边 |
+|---|---|
+| H3 的 768P / 2K，活动价还有效 | **TokenPlus**，便宜 75% |
+| MAGI-2 实时 1080P | TokenPlus（CNY 0.45）比直连（≈CNY 0.54）便宜，但差别不大 |
+| MAGI-2 Batch | **Sand.ai 直连**（≈CNY 0.33），TokenPlus 没有视频批量通道 |
+| 活动价结束、或要求交付时间稳定 | 官方直连 |
+
+**活动价每次用之前必须重新核对**（模型详情页），它没有标注结束时间，促销一停就回到与官方相同的价。端点、完整价目表、计费差异、实测记录见 `references/tokenplus.md`。
+
 ## 成本模型
 
 单价只是起点，真实成本是三段的乘积：单价 × 时长 × 抽卡次数。
@@ -72,8 +86,10 @@ description: 视频生成模型路由：按输入形态与画质档位，在 Min
 |---|---|
 | `MINIMAX_API_KEY` | H3 国内站密钥 |
 | `SAND_API_KEY` | MAGI-2 密钥 |
+| `TOKENPLUS_API_KEY` | TokenPlus 转发通道密钥（活动价走这条） |
 | `MINIMAX_API_BASE` | 可选，默认 `https://api.minimax.cn` |
 | `SAND_API_BASE` | 可选，默认 `https://api.sand.ai` |
+| `TOKENPLUS_API_BASE` | 可选，默认 `https://api.tokenplus.cn/v1` |
 
 素材上传能力不同，这点会影响工作流：
 
@@ -125,3 +141,4 @@ python3 <skill_dir>/scripts/run.py --provider magi2 --prompt "分镜脚本文本
 
 - `references/minimax-h3.md`：H3 四个版本的分辨率与时长限制、content 数组结构、参考素材上限、错误码
 - `references/magi-2.md`：MAGI-2 原生接口与 Ark 兼容接口、Batch API、素材上传、余额接口
+- `references/tokenplus.md`：同款模型的活动价渠道——端点、价目表、计费差异（前 5 张图免费、预扣、402）、实测记录、什么时候不该用
